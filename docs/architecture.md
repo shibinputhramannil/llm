@@ -62,6 +62,8 @@ minister as the current one. The code now enforces these:
   numbers up to 10 are not checked, because they are often counts.
 - *Show the source.* The model ends its reply with the ids of the results it used. The page
   shows them as links with their dates.
+- *Leave doses to experts.* A reply with a medicine dose or the strength of a farm chemical is sent
+  back in the same way ([doses.py](../services/agent/agent/doses.py)).
 - *Do sums in code.* `calculate` does the arithmetic.
 
 These do not catch everything. A wrong name, or a correct number attached to the wrong thing,

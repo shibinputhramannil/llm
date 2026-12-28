@@ -401,3 +401,13 @@ def test_recovers_after_tools_were_unavailable() -> None:
 )
 def test_rejects_bad_requests(body: dict[str, str]) -> None:
     assert make_client().post("/chat", json=body).status_code == 422
+
+
+def test_a_chemical_strength_is_sent_back() -> None:
+    given, model = ask(
+        call("web_search", query="bud rot 1%"),
+        from_results("1 ശതമാനം ബോർഡോ മിശ്രിതം തളിക്കുക.", "S1"),
+        from_results("അളവ് കൃഷിഭവനിൽ ചോദിക്കുക.", "S1"),
+    )
+    assert given.reply == "അളവ് കൃഷിഭവനിൽ ചോദിക്കുക."
+    assert "Krishi Bhavan" in model.seen[-1][-1].text

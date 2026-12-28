@@ -32,6 +32,7 @@ def test_accepts_figures_from_the_evidence(reply: str, evidence: str) -> None:
     ("reply", "evidence", "wrong"),
     [
         ("145 രൂപ", "131", ["145"]),
+        ("72 രൂപ", "63.72", ["72"]),
         ("113.79 രൂപ", "about 114", ["113.79"]),
         ("1.5 കോടി", "1.5 lakh", ["1.5"]),
         ("7.5 രൂപ", "8", ["7.5"]),
@@ -42,3 +43,17 @@ def test_accepts_figures_from_the_evidence(reply: str, evidence: str) -> None:
 )
 def test_reports_figures_that_are_not_in_it(reply: str, evidence: str, wrong: list[str]) -> None:
     assert unsupported_figures(reply, evidence) == wrong
+
+
+@pytest.mark.parametrize(
+    ("reply", "wrong"),
+    [
+        ("ലിറ്ററിന് 63 രൂപ 72 പൈസയാണ്", []),
+        ("1,144 രൂപയും 5 പൈസയും", []),
+        ("63 rupees and 72 paise", []),
+        ("ലിറ്ററിന് 63 രൂപ 27 പൈസയാണ്", ["63.27"]),
+        ("63 രൂപയ്ക്ക് 72 കിലോ", ["72"]),
+    ],
+)
+def test_rupees_and_paise(reply: str, wrong: list[str]) -> None:
+    assert unsupported_figures(reply, "63.72 and 1144.05") == wrong

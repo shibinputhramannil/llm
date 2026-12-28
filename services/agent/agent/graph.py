@@ -28,6 +28,7 @@ from langgraph.prebuilt import ToolNode
 from pydantic import BaseModel, Field
 
 from agent.calculator import calculate
+from agent.doses import gives_dose
 from agent.figures import unsupported_figures
 from agent.prompt import build_system_prompt
 
@@ -178,6 +179,12 @@ def build_graph(
     def find_problem(answer: Answer, evidence: str) -> str | None:
         if not answer.reply:
             return "Your reply was empty. Reply again."
+        if gives_dose(answer.reply):
+            return (
+                "Your reply was not sent, because it gives a medicine dose or the strength of a "
+                "farm chemical. Say it again without the amount, and send the user to a doctor or "
+                "Krishi Bhavan for it. Do not mention this message."
+            )
         if figures := unsupported_figures(answer.reply, evidence):
             return (
                 f"Your reply was not sent. These figures are not in any result: "

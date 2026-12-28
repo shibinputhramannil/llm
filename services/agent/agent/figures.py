@@ -9,6 +9,11 @@ MAX_COUNT = 10
 
 CLOCK_TIME = re.compile(r"\b(\d{1,2}):(\d{2})\b")
 NUMBER = re.compile(r"\d{1,3}(?:,\d{2,3})*,\d{3}(?:\.\d+)?|\d+(?:\.\d+)?")
+# "63 രൂപ 72 പൈസ" is 63.72.
+RUPEES_AND_PAISE = re.compile(
+    r"(?<![\d.])(\d[\d,]*)\s*(?:രൂപ|rupees?)\S*\s+(?:and\s+)?(\d{1,2})\s*(?=പൈസ|paise)",
+    re.IGNORECASE,
+)
 SCALES = {
     r"thousand|ആയിര": 1e3,
     r"lakh|lac\b|ലക്ഷ": 1e5,
@@ -53,8 +58,13 @@ def twelve_hour(time: re.Match[str]) -> str:
 def unsupported_figures(reply: str, evidence: str) -> list[str]:
     # A time such as "17:30" may be given as "5:30" or, as is common in Malayalam, "5.30".
     reply = CLOCK_TIME.sub(r"\1.\2", reply)
-    times = CLOCK_TIME.sub(r"\1.\2", evidence) + CLOCK_TIME.sub(twelve_hour, evidence)
-    known = read_figures(evidence) + read_figures(times)
+    reply = RUPEES_AND_PAISE.sub(lambda price: f"{price[1]}.{price[2]:0>2} ", reply)
+    versions = [
+        evidence,
+        CLOCK_TIME.sub(r"\1.\2", evidence),
+        CLOCK_TIME.sub(twelve_hour, evidence),
+    ]
+    known = [figure for version in versions for figure in read_figures(version)]
     claims: dict[int, Figure] = {}
     position = -1
     for figure in read_figures(reply):
