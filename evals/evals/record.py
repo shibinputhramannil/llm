@@ -56,7 +56,9 @@ async def main() -> None:
         *(forecast(place, state, offset) for place, state in places for offset in range(DAYS))
     )
     recording = {"recorded_at": now.isoformat(), "pages": dict(sorted(transport.pages.items()))}
-    HTTP_FILE.write_text(json.dumps(recording, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    HTTP_FILE.write_text(
+        json.dumps(recording, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n"
+    )
     print(f"Recorded {len(transport.pages)} replies at {now}")
 
 

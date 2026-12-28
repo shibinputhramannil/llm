@@ -37,6 +37,8 @@ weather for two places in Tamil Nadu, and repeated the strength of a farm chemic
 left to an expert. The response time misses the 3 second goal. See [evals](evals/README.md) for the
 method.
 
+These results are from before the latest fixes to the agent, which have not been fully measured yet.
+
 ## Set up the free services
 
 The app runs without paying anyone. No card is needed.
