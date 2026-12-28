@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  --accent: light-dark(#0b6b4f, #2fa37e);
+  --danger: light-dark(#b3261e, #ff8a80);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Noto Sans Malayalam", "Nirmala UI", sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.hint {
+  opacity: 0.75;
+}
+
+.record {
+  min-width: 12rem;
+  min-height: 4rem;
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.record[data-recording="true"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.record:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.answer {
+  font-size: 1.35rem;
+}
+
+.sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--danger);
+}
