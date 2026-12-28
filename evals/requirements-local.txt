@@ -1,0 +1,6 @@
+-e ../services/agent
+-e ../services/gateway
+-e ../mcp_servers/weather
+-e ../mcp_servers/prices
+-e ../mcp_servers/search
+-e ../mcp_servers/seasafety

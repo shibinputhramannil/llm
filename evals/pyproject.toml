@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keralaagent-evals"
+version = "0.1.0"
+requires-python = ">=3.14"
+# Also needs services/agent, services/gateway and the four mcp_servers from this repository.
+dependencies = ["httpx2==2.18.2", "pydantic>=2.12,<3"]
+
+[project.optional-dependencies]
+dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.setuptools]
+packages = ["evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+anyio_mode = "auto"
+pythonpath = ["."]
+
+[tool.mypy]
+strict = true
+files = ["evals", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["agent.*", "gateway.*", "prices_mcp.*", "search_mcp.*", "seasafety_mcp.*", "weather_mcp.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
