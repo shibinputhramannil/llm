@@ -42,6 +42,16 @@ services:
     environment:
       TTS_VOICE: ${TTS_VOICE:-meera}
 
+  # Request counts only, so nothing is saved to disk.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "64mb"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   gateway:
     build: ./services/gateway
     # Local only: the gateway has no login yet, and each request uses the free daily limit.
@@ -50,6 +60,9 @@ services:
     environment:
       GATEWAY_AGENT_URL: http://agent:8000
       GATEWAY_TTS_URL: http://tts:8000
+      GATEWAY_REDIS_URL: redis://redis:6379/0
+      GATEWAY_REQUESTS_PER_MINUTE: ${GATEWAY_REQUESTS_PER_MINUTE:-30}
+      GATEWAY_RECORDINGS_PER_DAY: ${GATEWAY_RECORDINGS_PER_DAY:-300}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GATEWAY_CORS_ORIGINS: ${GATEWAY_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       GATEWAY_MAX_AUDIO_BYTES: ${GATEWAY_MAX_AUDIO_BYTES:-10485760}
@@ -58,6 +71,8 @@ services:
       agent:
         condition: service_healthy
       tts:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   web:
