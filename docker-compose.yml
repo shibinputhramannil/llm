@@ -1,0 +1,72 @@
+name: keralaagent
+
+services:
+  weather:
+    build: ./mcp_servers/weather
+
+  prices:
+    build: ./mcp_servers/prices
+
+  seasafety:
+    build: ./mcp_servers/seasafety
+
+  search:
+    build: ./mcp_servers/search
+    environment:
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+
+  agent:
+    build: ./services/agent
+    environment:
+      AGENT_WEATHER_MCP_URL: http://weather:8000/mcp
+      AGENT_PRICES_MCP_URL: http://prices:8000/mcp
+      AGENT_SEARCH_MCP_URL: http://search:8000/mcp
+      AGENT_SEASAFETY_MCP_URL: http://seasafety:8000/mcp
+      AGENT_LLM_BASE_URL: ${AGENT_LLM_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai/}
+      AGENT_LLM_MODELS: ${AGENT_LLM_MODELS:-gemini-3.5-flash-lite,gemma-4-26b-a4b-it,gemini-3.1-flash-lite}
+      AGENT_LLM_API_KEY: ${AGENT_LLM_API_KEY:-${GEMINI_API_KEY:-}}
+    depends_on:
+      weather:
+        condition: service_healthy
+      prices:
+        condition: service_healthy
+      search:
+        condition: service_healthy
+      seasafety:
+        condition: service_healthy
+
+  # Malayalam voice. Runs on this machine, so it needs no key and has no limit.
+  tts:
+    build: ./services/tts
+    environment:
+      TTS_VOICE: ${TTS_VOICE:-meera}
+
+  gateway:
+    build: ./services/gateway
+    # Local only: the gateway has no login yet, and each request uses the free daily limit.
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    environment:
+      GATEWAY_AGENT_URL: http://agent:8000
+      GATEWAY_TTS_URL: http://tts:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GATEWAY_CORS_ORIGINS: ${GATEWAY_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      GATEWAY_MAX_AUDIO_BYTES: ${GATEWAY_MAX_AUDIO_BYTES:-10485760}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+    depends_on:
+      agent:
+        condition: service_healthy
+      tts:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_GATEWAY_URL: ${NEXT_PUBLIC_GATEWAY_URL:-http://localhost:8000}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      gateway:
+        condition: service_healthy
